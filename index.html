@@ -7,6 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -264,6 +265,16 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
           <button onclick="setStage('count')" class="px-4 py-2.5 rounded-xl border border-white/15 text-xs font-semibold">Kembali ke Penghitungan</button>
           <button onclick="resetCount()" class="px-4 py-2.5 rounded-xl border border-[#DC2626]/40 text-[#F87171] text-xs font-semibold">Kosongkan Hitungan</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB EXPORT ========== -->
+    <section id="tab-export" class="hidden">
+      <div class="bg-[#14171D] accent rounded-2xl p-6 border border-white/10">
+        <h2 class="text-xl font-extrabold">Export Spreadsheet</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Satu file Excel (.xlsx), bisa juga dibuka di Google Sheets. Berisi 4 lembar:</p>
+        <ul class="list-disc pl-5 mt-3 text-sm text-slate-300 space-y-1"><li>Rekap Final</li><li>Urutan Pembacaan Suara Final</li><li>Hasil Tahap Awal</li><li>Daftar Pemilih Tahap Awal (berisi nama, email, dan pilihan)</li></ul>
+        <button onclick="exportExcel()" class="mt-5 px-5 py-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] font-bold text-sm">Unduh Spreadsheet</button>
       </div>
     </section>
 
@@ -807,6 +818,23 @@ function announce(){
 }
 function resetCount(){ confirmBox({title:'Kosongkan hitungan final?',danger:true,okText:'Ya, kosongkan',message:'Semua suara final yang sudah diinput akan dihapus.',onOk:()=>{ S.fin={...S.fin,log:[],stage:'count'}; writeFinal({...S.fin}); renderFinal(); renderStage(); }}); }
 
+// ---------- Export spreadsheet ----------
+function exportExcel(){
+  if(!window.XLSX){ toast('Pustaka Excel belum termuat. Periksa internet lalu muat ulang halaman.','error'); return; }
+  const bad=finCount('x'), total=S.fin.log.length, valid=total-bad, F=finalists(), top=Math.max(0,...F.map(c=>finCount(c.id)));
+  const seri=F.filter(c=>finCount(c.id)===top).length>1, pct=(n,d)=>d?Math.round(n/d*1000)/10:0;
+  const wb=XLSX.utils.book_new();
+  const add=(name,data,widths)=>{ const ws=XLSX.utils.aoa_to_sheet(data); ws['!cols']=widths.map(wch=>({wch})); XLSX.utils.book_append_sheet(wb,ws,name); };
+  add('Rekap Final',[['Peringkat','Kandidat','Batch','Suara','% dari suara sah','Keterangan'],
+    ...[...F].sort((a,b)=>finCount(b.id)-finCount(a.id)).map(c=>{ const n=finCount(c.id); return [F.filter(x=>finCount(x.id)>n).length+1,c.name,c.batch,n,pct(n,valid),top>0&&n===top?(seri?'Seri':'Terpilih'):'']; }),
+    [],['','Suara sah','',valid],['','Tidak sah','',bad],['','Total surat suara','',total],['','Diunduh pada','',new Date().toLocaleString('id-ID')]],[18,36,12,10,18,14]);
+  add('Urutan Suara Final',[['No','Pilihan'],...S.fin.log.map((k,i)=>[i+1,k==='x'?'Tidak sah':cname(k)])],[8,36]);
+  add('Tahap Awal',[['Peringkat','Kandidat','Batch','Suara','% dari pemilih'],...ranked().map((c,i)=>[i+1,c.name,c.batch,c.votes,pct(c.votes,S.votes.length)])],[10,36,12,10,16]);
+  add('Pemilih Tahap Awal',[['Nama','Email','Waktu','Pilihan 1','Pilihan 2'],...S.votes.map(v=>[v.name,v.email,fmtDT(v.createdAt),...(v.choices||[]).map(cname)])],[30,32,24,34,34]);
+  XLSX.writeFile(wb,'hasil-pemira-'+new Date().toLocaleDateString('sv-SE')+'.xlsx');
+  toast('Spreadsheet diunduh.');
+}
+
 // ---------- Turus: 4 garis tegak + 1 coretan = 5 ----------
 const STROKES=['M8 6V42','M17 6V42','M26 6V42','M35 6V42','M2 34L42 12'];
 function tally(n,isNew){
@@ -897,7 +925,7 @@ const badge = b => `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11
 const stat = (l,v,c='') => `<div class="bg-[#14171D] rounded-2xl p-5 border border-white/10"><div class="text-xs text-slate-400 font-medium">${l}</div><div class="text-2xl sm:text-3xl font-extrabold mt-1 ${c}">${v}</div></div>`;
 
 const TABS = () => S.user.isAdmin
-  ? [['admin','Panel Admin'],['final','Final'],['research','Riset Hasil'],['voting','Voting'],['results','Hasil Top 3'],['layar','Layar Suara']]
+  ? [['admin','Panel Admin'],['final','Final'],['export','Export'],['research','Riset Hasil'],['voting','Voting'],['results','Hasil Top 3'],['layar','Layar Suara']]
   : [['voting','Voting'],['results','Hasil Top 3'],['layar','Layar Suara']];
 function renderNav(){
   const t=TABS(), btn=(k,l,m)=>`<button onclick="setTab('${k}')" class="${m?'flex-1 whitespace-nowrap px-4 py-3 text-xs font-bold ':'px-4 py-2 rounded-xl text-sm font-semibold '}transition ${S.tab===k?(m?'bg-[#26499E] text-white':'bg-[#26499E] text-white'):'text-slate-300 hover:bg-white/10'}">${l}</button>`;
@@ -909,7 +937,7 @@ function renderNav(){
 }
 function setTab(t){
   if(t==='layar'){ openStage(); return; }
-  S.tab=t; ['admin','final','research','voting','results'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',k!==t));
+  S.tab=t; ['admin','final','export','research','voting','results'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',k!==t));
   renderNav(); render(); window.scrollTo({top:0});
 }
 function schedule(){ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; render(); }); }
@@ -918,6 +946,7 @@ function render(){
   renderSync();
   if(S.tab==='admin') renderAdmin();
   else if(S.tab==='final') renderFinal();
+  else if(S.tab==='export') return;
   else if(S.tab==='research') renderResearch();
   else if(S.tab==='voting') renderVoting();
   else renderResults();
