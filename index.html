@@ -23,6 +23,39 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
 .tri{background:linear-gradient(90deg,#DC2626 0%,#26499E 50%,#16A34A 100%)}
 .accent{position:relative;overflow:hidden}
 .accent::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#DC2626,#26499E,#16A34A)}
+/* ---------- Layar Final ---------- */
+#stage{position:fixed;inset:0;z-index:52;display:none;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1B2233,#07080B 70%);color:#F1F5F9;overflow:hidden}
+#stage.on{display:flex}
+.st-head{text-align:center;padding:3vh 2vw 0}
+.st-head h2{font-size:clamp(20px,4.2vh,48px);font-weight:900;margin:0}
+.st-head p{color:#94A3B8;font-size:clamp(12px,2.2vh,22px);margin:.6vh 0 0}
+#st-cols{flex:1;display:flex;flex-direction:column;gap:1.5vh;padding:3vh 3vw 8vh;min-height:0}
+.st-col{flex:1;display:flex;align-items:center;gap:2vw;min-height:0;border:1px solid #2A3040;border-left:6px solid;border-radius:14px;padding:1vh 2vw;transition:opacity .8s}
+.st-photo{width:min(11vh,12vw);height:min(11vh,12vw);border-radius:50%;object-fit:cover;border:3px solid;flex:none}
+.st-name{font-weight:800;width:18vw;flex:none;font-size:clamp(12px,2.6vh,28px);line-height:1.25}
+.st-track{flex:1;align-self:stretch;position:relative;min-width:0;min-height:0}
+.st-tally{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;gap:calc(var(--t,48px)*.25) calc(var(--t,48px)*.35);overflow:hidden;transition:opacity .9s,transform .9s}
+.st-tally svg{height:var(--t,48px);width:var(--t,48px);stroke:#F8FAFC;stroke-width:4;stroke-linecap:round;fill:none}
+.st-tally .baru{stroke-dasharray:60;animation:gores .45s ease-out}
+@keyframes gores{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+.st-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:min(11vh,90px);opacity:0;transform:scale(.3);transition:opacity .9s,transform .9s}
+.st-total{width:6ch;flex:none;text-align:right;font-weight:900;font-size:clamp(18px,4.5vh,48px);visibility:hidden}
+#stage.angka .st-total{visibility:visible}
+#stage.reveal .st-tally{opacity:0;transform:scale(.3)}
+#stage.reveal .st-num{opacity:1;transform:none}
+#stage.reveal .st-total{visibility:hidden}
+.st-col.dim{opacity:.15}
+#st-win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,6,9,.93);text-align:center;padding:2vw}
+#st-win.on{display:flex}
+#st-win img{width:min(48vh,70vw);height:min(48vh,70vw);border-radius:50%;object-fit:cover;border:8px solid #FACC15;box-shadow:0 0 90px rgba(250,204,21,.55)}
+#st-win .t{color:#FACC15;font-weight:900;letter-spacing:.2em;font-size:clamp(14px,3.2vh,34px);margin-bottom:3vh}
+#st-win .n{font-weight:900;font-size:clamp(24px,6.5vh,72px);margin-top:3vh}
+#st-win .v{color:#CBD5E1;font-size:clamp(14px,3.2vh,34px);margin-top:1vh}
+.st-conf{position:absolute;top:-3vh;width:10px;height:18px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.st-tools{position:absolute;bottom:1.5vh;right:2vw;display:flex;gap:8px;z-index:2;opacity:.45}
+.st-tools:hover{opacity:1}
+.st-tools button{background:#222733;border:1px solid #3A4150;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700;color:#F1F5F9}
 </style>
 </head>
 <body class="bg-[#0B0D10] text-slate-100 min-h-full font-sans antialiased selection:bg-[#26499E] selection:text-white">
@@ -200,6 +233,40 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
       </div>
     </section>
 
+    <!-- ========== TAB FINAL ========== -->
+    <section id="tab-final" class="space-y-6 hidden">
+      <div class="bg-[#14171D] accent rounded-2xl p-6 border border-white/10 flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+        <div><h2 class="text-xl font-extrabold">Pemilihan Utama (Tahap Final)</h2><p class="text-xs sm:text-sm text-slate-400 mt-1">Suara dibacakan, admin menekan tombol kandidat. 1 surat suara = 1 pilihan.</p></div>
+        <button onclick="openStageWindow()" class="bg-[#26499E] hover:bg-[#1E3A8A] font-bold py-2.5 px-4 rounded-xl text-sm">Buka Layar Tampilan</button>
+        <button onclick="copyScreenLink()" class="border border-white/15 hover:bg-white/10 font-semibold py-2.5 px-4 rounded-xl text-sm">Salin Link Layar</button>
+      </div>
+      <div class="bg-[#14171D] rounded-2xl p-6 border border-white/10">
+        <h3 class="text-base font-bold">1. Atur kandidat yang maju</h3><p class="text-xs text-slate-400 mt-1 mb-4">Urut berdasarkan suara tahap awal. Centang 2 sampai 6 kandidat, lalu simpan.</p>
+        <div id="fin-pick" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button onclick="pickTop3()" class="px-4 py-2.5 rounded-xl border border-white/15 text-xs font-semibold hover:bg-white/10">Pilih Top 3 Otomatis</button>
+          <button onclick="saveFinalists()" class="px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-xs font-bold">Simpan Finalis (hitungan mulai dari 0)</button>
+        </div>
+      </div>
+      <div class="bg-[#14171D] rounded-2xl p-6 border border-white/10">
+        <h3 class="text-base font-bold">2. Input suara</h3><p id="fin-total" class="text-xs text-slate-400 mt-1 mb-4"></p>
+        <div id="fin-input" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button onclick="addVote('x')" class="px-4 py-2.5 rounded-xl bg-[#222733] hover:bg-white/15 text-xs font-bold">+1 Tidak Sah</button>
+          <button onclick="undoVote()" class="px-4 py-2.5 rounded-xl border border-amber-400/40 text-amber-300 text-xs font-bold">Batalkan Input Terakhir</button>
+        </div>
+        <p id="fin-last" class="text-xs text-slate-400 mt-3"></p>
+      </div>
+      <div class="bg-[#14171D] rounded-2xl p-6 border border-white/10">
+        <h3 class="text-base font-bold mb-4">3. Pengumuman</h3>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="announce()" class="px-4 py-2.5 rounded-xl bg-[#FACC15] text-[#0B0D10] text-sm font-extrabold">Umumkan Hasil</button>
+          <button onclick="setStage('count')" class="px-4 py-2.5 rounded-xl border border-white/15 text-xs font-semibold">Kembali ke Penghitungan</button>
+          <button onclick="resetCount()" class="px-4 py-2.5 rounded-xl border border-[#DC2626]/40 text-[#F87171] text-xs font-semibold">Kosongkan Hitungan</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== TAB RISET ========== -->
     <section id="tab-research" class="space-y-6 hidden">
       <div class="bg-[#14171D] accent rounded-2xl p-6 border border-white/10 flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
@@ -254,6 +321,14 @@ input::placeholder,textarea::placeholder{color:#64748B!important}
     <div class="tri h-1 w-full"></div>
     <div class="max-w-7xl mx-auto px-4 py-5 text-center text-[11px] text-slate-400">© KSPM Equil Stock Club • Universitas Sam Ratulangi — Sistem E-Voting Pemira</div>
   </footer>
+</div>
+
+<!-- ============================ LAYAR FINAL ============================ -->
+<div id="stage">
+  <div class="st-head"><h2 id="st-title">Penghitungan Suara</h2><p id="st-sub"></p></div>
+  <div id="st-cols"></div>
+  <div id="st-win"></div>
+  <div class="st-tools"><button onclick="toggleNumbers()">Angka</button><button onclick="fullScreen()">Layar Penuh</button><button onclick="closeStage()">Tutup</button></div>
 </div>
 
 <!-- ============================ MODALS ============================ -->
@@ -394,7 +469,7 @@ const fmtCd = ms => { const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/360
 // ============================================================================
 let auth, db;
 const S = { user:null, ready:false, el:{isStarted:false,start:null,dur:15,pub:false}, cands:[], votes:[], users:[], allowed:[], banned:[],
-  myVote:null, pending:false, top3:null, tab:'voting', batch:'all', q:'', sel:[], busy:false, skew:0, online:false, loginMsg:'', loading:false };
+  myVote:null, pending:false, top3:null, fin:{ids:[],log:[],stage:'count'}, finSel:null, tab:'voting', batch:'all', q:'', sel:[], busy:false, skew:0, online:false, loginMsg:'', loading:false };
 let unsubs=[], authSeq=0, nameSeq=0, seeded=false, votesServerSeen=false, lastSync=null, wasOpen=false, chart=null, photoData='', raf=0;
 
 const SV = () => firebase.firestore.FieldValue.serverTimestamp();
@@ -452,14 +527,14 @@ async function login(){
 function logout(){ auth.signOut(); }
 function detach(){ unsubs.forEach(u=>{try{u()}catch(e){}}); unsubs=[]; }
 function resetData(){
-  Object.assign(S,{cands:[],votes:[],users:[],allowed:[],banned:[],myVote:null,pending:false,top3:null,sel:[],skew:0,online:false,
+  Object.assign(S,{cands:[],votes:[],users:[],allowed:[],banned:[],myVote:null,pending:false,top3:null,fin:{ids:[],log:[],stage:'count'},finSel:null,sel:[],skew:0,online:false,
     el:{isStarted:false,start:null,dur:15,pub:false},batch:'all',q:''});
   seeded=false; votesServerSeen=false; lastSync=null; wasOpen=false;
   $('#emails').value=''; $('#q') && ($('#q').value='');
 }
 
 async function onAuth(u){
-  const my=++authSeq; detach(); resetData(); S.ready=true;
+  const my=++authSeq; detach(); resetData(); closeStage(); S.ready=true;
   if(!u){ S.user=null; show('m-name',false); $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); S.loading=false; setLoginUI(); return; }
   const email=(u.email||'').toLowerCase();
   S.user={uid:u.uid,email,name:(u.displayName||email).slice(0,100),isAdmin:isAdminEmail(email)};
@@ -484,6 +559,7 @@ function enter(my){
   if(my!==authSeq||!S.user) return;
   S.loginMsg=''; $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   listen(); renderNav(); setTab(S.tab);
+  if(new URLSearchParams(location.search).has('layar')) openStage();
   toast(S.user.isAdmin?'Selamat datang, Administrator ('+S.user.name+')':'Berhasil masuk sebagai '+S.user.name);
 }
 // ---- Pop-up wajib isi nama lengkap ----
@@ -519,11 +595,14 @@ function listen(){
   });
   on(db.collection('candidates'),s=>{
     S.cands=s.docs.map(d=>d.data()).sort((a,b)=>a.id-b.id);
+    renderStage();
     if(admin&&!s.docs.length&&!s.metadata.fromCache&&!seeded){ seeded=true; seed(); }
     schedule();
   });
   on(db.doc('votes/'+S.user.uid),s=>{ S.myVote=s.exists?s.data({serverTimestamps:'estimate'}):null; S.pending=s.metadata.hasPendingWrites; schedule(); });
   on(db.doc('results/final'),s=>{ S.top3=s.exists?(s.data().top3||[]):null; schedule(); });
+  // Layar suara bisa dilihat semua akun; gagal baca tidak membuat pemilih ter-logout
+  unsubs.push(db.doc('config/final').onSnapshot(s=>{ const d=s.data()||{}; S.fin={ids:d.ids||[],log:d.log||[],stage:d.stage||'count'}; renderStage(); schedule(); },e=>console.error(e)));
   if(admin){
     on(db.collection('votes'),s=>{
       if(votesServerSeen) s.docChanges().forEach(c=>{ if(c.type==='added'&&!c.doc.metadata.hasPendingWrites) toast('Suara baru masuk dari '+(c.doc.data().name||'pemilih')); });
@@ -623,6 +702,7 @@ function toggleBan(uid){
 }
 function banByInput(){ const i=$('#ban-email'); banEmail(i.value); i.value=''; }
 function unban(i){ const e=S.banned[i]; if(e===undefined) return; run(()=>db.doc('config/banned').set({emails:S.banned.filter(x=>x!==e)}),'Blokir dibuka untuk '+e+'.'); }
+function copyScreenLink(){ copyText(location.origin+location.pathname+'?layar=1','Link layar suara disalin.'); }
 function copyLink(){ copyText(location.origin+location.pathname,'Link pemilih disalin.'); }
 async function openRules(){
   show('m-rules',true); const p=$('#rules-text'); p.textContent='Memuat...';
@@ -687,6 +767,124 @@ function delCand(id){
 }
 
 // ============================================================================
+// PEMILIHAN UTAMA (FINAL) — hitung manual, dokumen config/final
+// ============================================================================
+const finalists = () => S.fin.ids.map(id=>S.cands.find(c=>c.id===id)).filter(Boolean);
+const finCount = k => S.fin.log.filter(x=>x===String(k)).length;
+const photoOf = c => c.photo||avatarURI(c.name,c.batch);
+const COLORS=['#DC2626','#3B63C4','#16A34A','#D97706','#9333EA','#0891B2'];
+
+function renderFinal(){
+  const sel=S.finSel||S.fin.ids;
+  $('#fin-pick').innerHTML=ranked().map(c=>`<label class="flex items-center gap-3 p-2.5 rounded-xl border border-white/10 cursor-pointer"><input type="checkbox" ${sel.includes(c.id)?'checked':''} onchange="toggleFinalist(${c.id},this.checked)">${av(c,36)}<span class="text-sm font-semibold flex-1 min-w-0">${esc(c.name)}</span><span class="text-xs text-slate-400">${c.votes}</span></label>`).join('');
+  $('#fin-input').innerHTML=finalists().map((c,i)=>`<button onclick="addVote(${c.id})" class="rounded-2xl p-5 text-center border-2 bg-[#1A1E26] active:scale-95 transition" style="border-color:${COLORS[i%6]}"><div class="flex justify-center">${av(c,72)}</div><div class="font-bold text-sm mt-2">${esc(c.name)}</div><div class="text-4xl font-black mt-1">${finCount(c.id)}</div><div class="text-xs text-slate-400">ketuk untuk +1</div></button>`).join('')
+    ||'<p class="text-sm text-slate-400">Simpan finalis terlebih dahulu.</p>';
+  const bad=finCount('x'), last=S.fin.log[S.fin.log.length-1];
+  $('#fin-total').textContent='Total surat suara dibacakan: '+S.fin.log.length+' (sah '+(S.fin.log.length-bad)+', tidak sah '+bad+')'+(S.fin.stage==='reveal'?' • HASIL SEDANG DIUMUMKAN, input dikunci':'');
+  $('#fin-last').textContent=last?'Input terakhir: '+(last==='x'?'Tidak sah':cname(last)):'';
+}
+function toggleFinalist(id,on){ const a=[...(S.finSel||S.fin.ids)].filter(x=>x!==id); if(on) a.push(id); S.finSel=a; }
+function pickTop3(){ S.finSel=ranked().slice(0,3).map(c=>c.id); renderFinal(); }
+const writeFinal = d => db.doc('config/final').set(d).catch(e=>{ console.error(e); toast(errMsg(e),'error'); });
+function saveFinalists(){
+  const ids=[...(S.finSel||S.fin.ids)];
+  if(ids.length<2||ids.length>6){ toast('Pilih 2 sampai 6 kandidat.','error'); return; }
+  const go=()=>{ S.finSel=null; writeFinal({ids,log:[],stage:'count'}); toast('Finalis disimpan.'); };
+  S.fin.log.length?confirmBox({title:'Ganti finalis?',danger:true,okText:'Ya, mulai dari 0',message:'Hitungan final yang sudah diinput akan dihapus.',onOk:go}):go();
+}
+// Tidak menunggu server, supaya input cepat tidak ada yang hilang
+function saveLog(log){ S.fin={...S.fin,log}; writeFinal({ids:S.fin.ids,log,stage:S.fin.stage}); renderFinal(); renderStage(); }
+function addVote(k){
+  if(!S.fin.ids.length){ toast('Simpan finalis terlebih dahulu.','error'); return; }
+  if(S.fin.stage==='reveal'){ toast('Hasil sedang diumumkan. Tekan "Kembali ke Penghitungan" dulu.','error'); return; }
+  saveLog([...S.fin.log,String(k)]);
+}
+function undoVote(){ if(S.fin.stage!=='reveal'&&S.fin.log.length) saveLog(S.fin.log.slice(0,-1)); }
+function setStage(stage){ if(!S.fin.ids.length) return; S.fin={...S.fin,stage}; writeFinal({...S.fin}); renderFinal(); renderStage(); }
+function announce(){
+  if(!S.fin.log.some(x=>x!=='x')){ toast('Belum ada suara sah.','error'); return; }
+  confirmBox({title:'Umumkan hasil sekarang?',okText:'Ya, umumkan',message:'Layar tampilan akan menjalankan animasi pengumuman.',onOk:()=>setStage('reveal')});
+}
+function resetCount(){ confirmBox({title:'Kosongkan hitungan final?',danger:true,okText:'Ya, kosongkan',message:'Semua suara final yang sudah diinput akan dihapus.',onOk:()=>{ S.fin={...S.fin,log:[],stage:'count'}; writeFinal({...S.fin}); renderFinal(); renderStage(); }}); }
+
+// ---------- Turus: 4 garis tegak + 1 coretan = 5 ----------
+const STROKES=['M8 6V42','M17 6V42','M26 6V42','M35 6V42','M2 34L42 12'];
+function tally(n,isNew){
+  let h='';
+  for(let g=0;g<n;g+=5){ const k=Math.min(5,n-g); h+='<svg viewBox="0 0 44 48">'+STROKES.slice(0,k).map((d,i)=>`<path d="${d}"${isNew&&g+i===n-1?' class="baru"':''}/>`).join('')+'</svg>'; }
+  return h;
+}
+// Ukuran turus mengecil otomatis, sama untuk semua kandidat, agar semuanya muat
+function fitTally(){
+  const all=[...document.querySelectorAll('.st-tally')]; if(!all.length) return;
+  let t=Math.min(90,Math.max(20,all[0].clientHeight*.8));
+  const set=()=>$('#st-cols').style.setProperty('--t',t+'px');
+  set();
+  while(t>8&&all.some(e=>e.scrollHeight>e.clientHeight+1)){ t-=2; set(); }
+}
+window.addEventListener('resize',()=>renderStage());
+
+// ---------- Layar tampilan ----------
+let stKey='', stShown='count', stTimers=[];
+const later=(fn,ms)=>stTimers.push(setTimeout(fn,ms));
+function openStageWindow(){ if(!window.open(location.pathname+'?layar=1','layarFinal')) openStage(); }
+function openStage(){ stKey=''; stShown='count'; $('#stage').classList.add('on'); renderStage(); }
+function closeStage(){ $('#stage').classList.remove('on'); clearReveal(); if(document.fullscreenElement) document.exitFullscreen(); }
+function fullScreen(){ document.fullscreenElement?document.exitFullscreen():$('#stage').requestFullscreen(); }
+function toggleNumbers(){ $('#stage').classList.toggle('angka'); }
+function clearReveal(){
+  stTimers.forEach(clearTimeout); stTimers=[]; stShown='count';
+  $('#stage').classList.remove('reveal'); $('#st-win').classList.remove('on'); $('#st-win').innerHTML='';
+  document.querySelectorAll('.st-col').forEach(e=>e.classList.remove('dim'));
+}
+function renderStage(){
+  if(!$('#stage').classList.contains('on')) return;
+  const list=finalists(), key=list.map(c=>c.id+c.name+(c.photo||'').length).join('|');
+  if(key!==stKey){ clearReveal(); stKey=key;
+    $('#st-cols').innerHTML=list.map((c,i)=>`<div class="st-col" data-id="${c.id}" style="border-left-color:${COLORS[i%6]}"><img class="st-photo" style="border-color:${COLORS[i%6]}" src="${esc(photoOf(c))}" data-fb="${esc(avatarURI(c.name,c.batch))}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=this.dataset.fb" alt=""><div class="st-name">${esc(c.name)}</div><div class="st-track"><div class="st-tally" data-n="0"></div><div class="st-num">0</div></div><div class="st-total">0</div></div>`).join('');
+  }
+  const reveal=S.fin.stage==='reveal';
+  if(!reveal&&stShown==='reveal') clearReveal();
+  document.querySelectorAll('.st-col').forEach(col=>{
+    const n=finCount(col.dataset.id), t=col.querySelector('.st-tally'), old=Number(t.dataset.n);
+    if(n!==old||!t.childElementCount){ t.innerHTML=tally(n,n===old+1); t.dataset.n=n; }
+    col.querySelector('.st-total').textContent=n;
+  });
+  fitTally();
+  $('#st-title').textContent=reveal?'Pengumuman Hasil':'Penghitungan Suara';
+  $('#st-sub').textContent=list.length?'Surat suara dibacakan: '+S.fin.log.length+' • Tidak sah: '+finCount('x'):'Finalis belum diatur';
+  if(reveal&&stShown!=='reveal'&&list.length) startReveal(list);
+}
+// Urutan: turus menjadi angka -> hitung naik -> kandidat lain meredup -> zoom ke foto terpilih
+function startReveal(list){
+  stShown='reveal';
+  const nums=[...document.querySelectorAll('.st-num')];
+  nums.forEach(e=>e.textContent='0');
+  later(()=>$('#stage').classList.add('reveal'),600);
+  later(()=>{ const t0=Date.now(), dur=2500;
+    (function step(){ const p=Math.min(1,(Date.now()-t0)/dur);
+      list.forEach((c,i)=>nums[i].textContent=Math.round(finCount(c.id)*p));
+      if(p<1) later(step,40); })();
+  },1600);
+  const top=Math.max(...list.map(c=>finCount(c.id))), win=list.filter(c=>finCount(c.id)===top);
+  later(()=>document.querySelectorAll('.st-col').forEach(e=>e.classList.toggle('dim',!win.some(c=>String(c.id)===e.dataset.id))),5200);
+  later(()=>{
+    if(win.length>1){ $('#st-title').textContent='Hasil Seri'; $('#st-sub').textContent=win.map(c=>c.name).join(' dan ')+' sama-sama memperoleh '+top+' suara'; return; }
+    showWinner(win[0],top);
+  },6800);
+}
+function showWinner(c,n){
+  const from=document.querySelector(`.st-col[data-id="${c.id}"] .st-photo`).getBoundingClientRect();
+  const w=$('#st-win'), valid=S.fin.log.length-finCount('x');
+  w.innerHTML=`<div class="t">KANDIDAT TERPILIH</div><img src="${esc(photoOf(c))}" data-fb="${esc(avatarURI(c.name,c.batch))}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=this.dataset.fb" alt=""><div class="n">${esc(c.name)}</div><div class="v">${n} suara dari ${valid} suara sah (${(n/valid*100).toFixed(1).replace('.',',')}%) • ${esc(c.batch)}</div>`;
+  w.classList.add('on');
+  const img=w.querySelector('img'), to=img.getBoundingClientRect();
+  img.animate([{transform:`translate(${from.left+from.width/2-to.left-to.width/2}px,${from.top+from.height/2-to.top-to.height/2}px) scale(${from.width/to.width})`},{transform:'none'}],{duration:1400,easing:'cubic-bezier(.2,.8,.2,1)'});
+  w.animate([{backgroundColor:'rgba(5,6,9,0)'},{backgroundColor:'rgba(5,6,9,.93)'}],{duration:900});
+  for(let i=0;i<120;i++){ const p=document.createElement('i'); p.className='st-conf'; p.style.cssText=`left:${Math.random()*100}%;background:${COLORS[i%6]};animation-duration:${3+Math.random()*3}s;animation-delay:${1+Math.random()*2}s`; w.appendChild(p); }
+}
+
+// ============================================================================
 // TAMPILAN
 // ============================================================================
 function avatarURI(name,batch){
@@ -699,8 +897,8 @@ const badge = b => `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11
 const stat = (l,v,c='') => `<div class="bg-[#14171D] rounded-2xl p-5 border border-white/10"><div class="text-xs text-slate-400 font-medium">${l}</div><div class="text-2xl sm:text-3xl font-extrabold mt-1 ${c}">${v}</div></div>`;
 
 const TABS = () => S.user.isAdmin
-  ? [['admin','Panel Admin'],['research','Riset Hasil'],['voting','Voting'],['results','Hasil Top 3']]
-  : [['voting','Voting'],['results','Hasil Top 3']];
+  ? [['admin','Panel Admin'],['final','Final'],['research','Riset Hasil'],['voting','Voting'],['results','Hasil Top 3'],['layar','Layar Suara']]
+  : [['voting','Voting'],['results','Hasil Top 3'],['layar','Layar Suara']];
 function renderNav(){
   const t=TABS(), btn=(k,l,m)=>`<button onclick="setTab('${k}')" class="${m?'flex-1 whitespace-nowrap px-4 py-3 text-xs font-bold ':'px-4 py-2 rounded-xl text-sm font-semibold '}transition ${S.tab===k?(m?'bg-[#26499E] text-white':'bg-[#26499E] text-white'):'text-slate-300 hover:bg-white/10'}">${l}</button>`;
   $('#nav-desktop').innerHTML=t.map(([k,l])=>btn(k,l,0)).join('');
@@ -710,7 +908,8 @@ function renderNav(){
     <button onclick="logout()" class="px-3 py-1.5 rounded-lg border border-white/20 text-xs font-semibold hover:bg-white/10">Keluar</button>`;
 }
 function setTab(t){
-  S.tab=t; ['admin','research','voting','results'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',k!==t));
+  if(t==='layar'){ openStage(); return; }
+  S.tab=t; ['admin','final','research','voting','results'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',k!==t));
   renderNav(); render(); window.scrollTo({top:0});
 }
 function schedule(){ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; render(); }); }
@@ -718,6 +917,7 @@ function render(){
   if(!S.user) return;
   renderSync();
   if(S.tab==='admin') renderAdmin();
+  else if(S.tab==='final') renderFinal();
   else if(S.tab==='research') renderResearch();
   else if(S.tab==='voting') renderVoting();
   else renderResults();
